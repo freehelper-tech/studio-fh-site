@@ -14,6 +14,8 @@
  * Resposta: { ok: true, id } ou { ok: false, error }.
  */
 
+const { enviarBoasVindas } = require("./_sequencia/lib");
+
 const MONDAY_TOKEN = process.env.MONDAY_API_TOKEN;
 const MONDAY_BOARD_ID = process.env.MONDAY_BOARD_ID || "18409461674";
 const MONDAY_GROUP_ID = process.env.MONDAY_GROUP_ID || "topics";
@@ -168,6 +170,12 @@ module.exports = async (req, res) => {
 
   try {
     const id = await createMondayItem(p);
+    // E-mail 1 da sequência Inbound na hora; se falhar, o cron manda no próximo dia útil.
+    try {
+      await enviarBoasVindas(id);
+    } catch (err) {
+      console.error("[cadastro] boas-vindas falhou", err);
+    }
     return res.status(200).json({ ok: true, id });
   } catch (err) {
     console.error("[cadastro] falhou", err);
